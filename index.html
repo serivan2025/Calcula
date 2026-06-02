@@ -37,26 +37,48 @@
 <body>
 
 <div class="container">
-    <!-- BLOCO 1 -->
+    <!-- BLOCO 1: CUSTO USD -->
     <div class="card">
-        <div class="card-title"><span>Bloco 1: Custo USD</span><span class="badge">+1.5% Buffer</span></div>
-        <div class="input-group"><label>Preço Unitário na Loja ($ USD)</label><input type="number" id="prodPrice" placeholder="Ex: 18.90" step="0.01"></div>
-        <div class="input-group"><label>Quantidade de Dispositivos</label><input type="number" id="quantity" value="1" min="1"></div>
-        <div class="input-group"><label>Taxa RedotPay Base (%)</label><input type="number" id="redotTax" value="1.0" step="0.1"></div>
-        <div class="input-group"><label>Taxa de Rede Base ($ USDT)</label><input type="number" id="networkFee" value="0.50" step="0.01"></div>
+        <div class="card-title"><span>Bloco 1: Custo USD</span><span class="badge">+1.5% Buffer Total</span></div>
+        <div class="input-group">
+            <label for="prodPrice">Preço Unitário na Loja ($ USD)</label>
+            <input type="number" id="prodPrice" placeholder="Ex: 18.90" step="0.01" min="0" oninput="limparCadeia(1)">
+        </div>
+        <div class="input-group">
+            <label for="quantity">Quantidade de Dispositivos</label>
+            <input type="number" id="quantity" value="1" min="1" oninput="limparCadeia(1)">
+        </div>
+        <div class="input-group">
+            <label for="redotTax">Taxa RedotPay Base (%)</label>
+            <input type="number" id="redotTax" value="1.0" step="0.1" min="0" oninput="limparCadeia(1)">
+        </div>
+        <div class="input-group">
+            <label for="networkFee">Taxa de Rede Base ($ USDT)</label>
+            <input type="number" id="networkFee" value="0.50" step="0.01" min="0" oninput="limparCadeia(1)">
+        </div>
         <button onclick="calcularBloco1()">Calcular Preço USD</button>
         <div class="result-box" id="resultBloco1" style="display: none;">
-            <div class="result-row"><span>Taxa Redot (+1.5%):</span><span id="vRedotTax">0.00%</span></div>
-            <div class="result-row"><span>Taxa Rede (+1.5%):</span><span id="vNetFee">$0.00</span></div>
-            <div class="result-row"><span>Custo USD Total:</span><span class="text-primary" id="vTotalUSD">$0.00</span></div>
+            <div class="result-row"><span>Taxa de Cartão Base:</span><span id="vRedotTax">0.00%</span></div>
+            <div class="result-row"><span>Taxa de Rede Base:</span><span id="vNetFee">$0.00</span></div>
+            <div class="result-row"><span>Custo USD (c/ Buffer):</span><span class="text-primary" id="vTotalUSD">$0.00</span></div>
         </div>
     </div>
-    <!-- BLOCO 2 -->
+
+    <!-- BLOCO 2: CONVERSÃO E LUCRO -->
     <div class="card">
         <div class="card-title"><span>Bloco 2: Conversão & Lucro</span><span class="badge">Moçambique</span></div>
-        <div class="input-group"><label>Custo Total ($ USD)</label><input type="number" id="convertedUSD" placeholder="Vem do Bloco 1" step="0.01"></div>
-        <div class="input-group"><label>Taxa Binance P2P (1 USD = X MZN)</label><input type="number" id="p2pRate" placeholder="Ex: 73.33" step="0.01"></div>
-        <div class="input-group"><label>A sua Comissão / Lucro (%)</label><input type="number" id="commission" placeholder="Ex: 30" step="1"></div>
+        <div class="input-group">
+            <label for="convertedUSD">Custo Total ($ USD)</label>
+            <input type="number" id="convertedUSD" placeholder="Vem do Bloco 1" step="0.01" min="0" oninput="limparCadeia(2)">
+        </div>
+        <div class="input-group">
+            <label for="p2pRate">Taxa Binance P2P (1 USD = X MZN)</label>
+            <input type="number" id="p2pRate" placeholder="Ex: 73.33" step="0.01" min="0" oninput="limparCadeia(2)">
+        </div>
+        <div class="input-group">
+            <label for="commission">A sua Comissão / Lucro (%)</label>
+            <input type="number" id="commission" placeholder="Ex: 30" step="1" min="0" oninput="limparCadeia(2)">
+        </div>
         <button onclick="calcularBloco2()">Calcular Subtotal MZN</button>
         <div class="result-box" id="resultBloco2" style="display: none;">
             <div class="result-row"><span>Custo em Meticais:</span><span id="vCustoMZN">0,00 MT</span></div>
@@ -65,13 +87,17 @@
         </div>
     </div>
 
-    <!-- BLOCO 3 -->
+    <!-- BLOCO 3: ORÇAMENTO FINAL M-PESA -->
     <div class="card">
         <div class="card-title mpesa-title"><span>Bloco 3: Tabela M-Pesa</span><span class="badge" style="color: var(--mpesa); border-color: var(--mpesa);">Vodacom</span></div>
-        <div class="input-group"><label>Subtotal Acumulado (MT)</label><input type="number" id="subtotalMZNInput" placeholder="Vem do Bloco 2" step="0.01"></div>
-        <div class="input-group"><label>Tipo de Movimentação M-Pesa</label>
-            <select id="mpesaType">
-                <option value="withdrawal">Levantamento no Agente</option>
+        <div class="input-group">
+            <label for="subtotalMZNInput">Subtotal Acumulado (MT)</label>
+            <input type="number" id="subtotalMZNInput" placeholder="Vem do Bloco 2" step="0.01" min="0" oninput="limparCadeia(3)">
+        </div>
+        <div class="input-group">
+            <label for="mpesaType">Tipo de Movimentação M-Pesa</label>
+            <select id="mpesaType" onchange="limparCadeia(3)">
+                <option value="withdrawal">Levantamento no Agente (Proteção Inversa)</option>
                 <option value="transfer">Transferência para Outro Cliente</option>
                 <option value="none">Sem M-Pesa (Dinheiro Vivo / SIMO)</option>
             </select>
@@ -79,78 +105,161 @@
         <button class="btn-mpesa" onclick="calcularFinal()">Gerar Orçamento Final</button>
         <div class="result-box final" id="resultFinal" style="display: none;">
             <div class="result-row"><span>Subtotal Dispositivos:</span><span id="vFinalSubtotal">0,00 MT</span></div>
-            <div class="result-row"><span>Taxa Automática M-Pesa:</span><span id="vFinalMpesaFee" class="text-mpesa">0,00 MT</span></div>
+            <div class="result-row"><span>Taxas M-Pesa Embutidas:</span><span id="vFinalMpesaFee" class="text-mpesa">0,00 MT</span></div>
             <div class="result-row"><span>Preço Final ao Cliente:</span><span class="text-success" id="vPrecoFinalAbsoluto">0,00 MT</span></div>
         </div>
     </div>
 </div>
+
 <script>
-    function obterTaxaMpesa(valor, tipo) {
-        if (tipo === 'none') return 0;
+    // Configurações do ecossistema financeiro M-Pesa em Moçambique
+    const MPESA_LIMIT_PER_TX = 50000; 
+
+    // Retorna a taxa fixa com base no valor líquido da transação
+    function obterTaxaMpesaFração(valor, tipo) {
+        if (tipo === 'none' || valor <= 0) return 0;
+        
         if (tipo === 'withdrawal') {
-            if (valor <= 10) return 2; if (valor <= 20) return 3; if (valor <= 50) return 4;
-            if (valor <= 100) return 5; if (valor <= 200) return 10; if (valor <= 500) return 23;
-            if (valor <= 1000) return 40; if (valor <= 2000) return 60; if (valor <= 5000) return 110;
-            if (valor <= 10000) return 195; if (valor <= 25000) return 330; return 450;
+            if (valor <= 10) return 2; 
+            if (valor <= 20) return 3; 
+            if (valor <= 50) return 4;
+            if (valor <= 100) return 5; 
+            if (valor <= 200) return 10; 
+            if (valor <= 500) return 23;
+            if (valor <= 1000) return 40; 
+            if (valor <= 2000) return 60; 
+            if (valor <= 5000) return 110;
+            if (valor <= 10000) return 195; 
+            if (valor <= 25000) return 330; 
+            return 450; 
         }
+        
         if (tipo === 'transfer') {
-            if (valor <= 10) return 0.5; if (valor <= 20) return 1; if (valor <= 50) return 2;
-            if (valor <= 100) return 3; if (valor <= 200) return 5; if (valor <= 500) return 7;
-            if (valor <= 1000) return 12; if (valor <= 2000) return 17; if (valor <= 5000) return 28;
-            if (valor <= 10000) return 45; if (valor <= 25000) return 75; return 110;
+            if (valor <= 10) return 0.5; 
+            if (valor <= 20) return 1; 
+            if (valor <= 50) return 2;
+            if (valor <= 100) return 3; 
+            if (valor <= 200) return 5; 
+            if (valor <= 500) return 7;
+            if (valor <= 1000) return 12; 
+            if (valor <= 2000) return 17; 
+            if (valor <= 5000) return 28;
+            if (valor <= 10000) return 45; 
+            if (valor <= 25000) return 75; 
+            return 110; 
         }
         return 0;
     }
 
-    function calcularBloco1() {
-        const prodPrice = parseFloat(document.getElementById('prodPrice').value) || 0;
-        const quantity = parseInt(document.getElementById('quantity').value) || 1;
-        const redotTaxBase = parseFloat(document.getElementById('redotTax').value) || 0;
-        const networkFeeBase = parseFloat(document.getElementById('networkFee').value) || 0;
-        if(prodPrice === 0) { alert("Introduza o preço unitário."); return; }
-        
-        const redotTaxProtected = redotTaxBase * 1.015;
-        const networkFeeProtected = networkFeeBase * 1.015;
-        const subtotalProdutosUSD = prodPrice * quantity;
-        const totalUSD = subtotalProdutosUSD + (subtotalProdutosUSD * (redotTaxProtected / 100)) + networkFeeProtected;
+    // Engenharia Reversa: Descobre quanto o cliente deve enviar para que você receba o valor pretendido
+    function calcularPrecoFinalComMpesa(valorAlvo, tipo) {
+        if (tipo === 'none' || valorAlvo <= 0) return { precoFinal: valorAlvo, taxaTotal: 0 };
 
-        document.getElementById('vRedotTax').innerText = redotTaxProtected.toFixed(3) + "%";
-        document.getElementById('vNetFee').innerText = "$" + networkFeeProtected.toFixed(2);
-        document.getElementById('vTotalUSD').innerText = "$" + totalUSD.toFixed(2);
-        document.getElementById('convertedUSD').value = totalUSD.toFixed(2);
+        let totalCalculado = 0;
+        let restante = valorAlvo;
+
+        // Processa em fatias máximas permitidas pelo M-Pesa para evitar travamento de loops
+        while (restante > 0) {
+            // O valor líquido máximo que cabe em uma transferência de 50.000 MT
+            let limiteLiquidoMaximo = MPESA_LIMIT_PER_TX - obterTaxaMpesaFração(MPESA_LIMIT_PER_TX, tipo);
+            let liquidoFatia = Math.min(restante, limiteLiquidoMaximo);
+            
+            // Aproximação matemática segura para encontrar a taxa correta da fatia
+            let brutoFatia = liquidoFatia;
+            let taxaFatia = obterTaxaMpesaFração(brutoFatia, tipo);
+            
+            while ((brutoFatia - taxaFatia) < liquidoFatia) {
+                brutoFatia = liquidoFatia + taxaFatia;
+                taxaFatia = obterTaxaMpesaFração(brutoFatia, tipo);
+            }
+
+            totalCalculado += brutoFatia;
+            restante -= liquidoFatia;
+        }
+
+        return {
+            precoFinal: totalCalculado,
+            taxaTotal: totalCalculado - valorAlvo
+        };
+    }
+
+    // Controla a integridade dos dados para não misturar orçamentos antigos com cliques novos
+    function limparCadeia(bloco) {
+        if (bloco <= 1) {
+            document.getElementById('resultBloco1').style.display = 'none';
+            document.getElementById('convertedUSD').value = '';
+        }
+        if (bloco <= 2) {
+            document.getElementById('resultBloco2').style.display = 'none';
+            document.getElementById('subtotalMZNInput').value = '';
+        }
+        document.getElementById('resultFinal').style.display = 'none';
+    }
+
+    function calcularBloco1() {
+        const prodPrice = Math.max(0, parseFloat(document.getElementById('prodPrice').value) || 0);
+        const quantity = Math.max(1, parseInt(document.getElementById('quantity').value) || 1);
+        const redotTaxBase = Math.max(0, parseFloat(document.getElementById('redotTax').value) || 0);
+        const networkFeeBase = Math.max(0, parseFloat(document.getElementById('networkFee').value) || 0);
+        
+        if (prodPrice === 0) { 
+            alert("Por favor, introduza um preço unitário válido."); 
+            return; 
+        }
+        
+        const subtotalProdutosUSD = prodPrice * quantity;
+        const custoTaxaRedot = subtotalProdutosUSD * (redotTaxBase / 100);
+        const custoBrutoUSD = subtotalProdutosUSD + custoTaxaRedot + networkFeeBase;
+        const totalUSDComBuffer = custoBrutoUSD * 1.015;
+
+        document.getElementById('vRedotTax').innerText = redotTaxBase.toFixed(2) + "%";
+        document.getElementById('vNetFee').innerText = "$" + networkFeeBase.toFixed(2);
+        document.getElementById('vTotalUSD').innerText = "$" + totalUSDComBuffer.toFixed(2);
+        
+        document.getElementById('convertedUSD').value = totalUSDComBuffer.toFixed(2);
         document.getElementById('resultBloco1').style.display = 'block';
     }
 
     function calcularBloco2() {
-        const usdValue = parseFloat(document.getElementById('convertedUSD').value) || 0;
-        const p2pRate = parseFloat(document.getElementById('p2pRate').value) || 0;
-        const commission = parseFloat(document.getElementById('commission').value) || 0;
-        if(usdValue === 0 || p2pRate === 0) { alert("Execute o Bloco 1 primeiro."); return; }
+        const usdValue = Math.max(0, parseFloat(document.getElementById('convertedUSD').value) || 0);
+        const p2pRate = Math.max(0, parseFloat(document.getElementById('p2pRate').value) || 0);
+        const commission = Math.max(0, parseFloat(document.getElementById('commission').value) || 0);
+        
+        if (usdValue === 0 || p2pRate === 0) { 
+            alert("Certifique-se de calcular o Bloco 1 e preencher a Taxa P2P corretamente."); 
+            return; 
+        }
 
         const custoMZN = usdValue * p2pRate;
         const lucroMZN = custoMZN * (commission / 100);
         const subtotalMZN = custoMZN + lucroMZN;
 
-        document.getElementById('vCustoMZN').innerText = custoMZN.toLocaleString('pt-PT', {minimumFractionDigits: 2}) + " MT";
-        document.getElementById('vLucroMZN').innerText = "+ " + lucroMZN.toLocaleString('pt-PT', {minimumFractionDigits: 2}) + " MT";
-        document.getElementById('vSubtotalMZN').innerText = subtotalMZN.toLocaleString('pt-PT', {minimumFractionDigits: 2}) + " MT";
+        document.getElementById('vCustoMZN').innerText = custoMZN.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " MT";
+        document.getElementById('vLucroMZN').innerText = "+ " + lucroMZN.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " MT";
+        document.getElementById('vSubtotalMZN').innerText = subtotalMZN.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " MT";
+        
         document.getElementById('subtotalMZNInput').value = subtotalMZN.toFixed(2);
         document.getElementById('resultBloco2').style.display = 'block';
     }
 
     function calcularFinal() {
-        const subtotal = parseFloat(document.getElementById('subtotalMZNInput').value) || 0;
+        const subtotal = Math.max(0, parseFloat(document.getElementById('subtotalMZNInput').value) || 0);
         const mpesaType = document.getElementById('mpesaType').value;
-        if(subtotal === 0) { alert("Execute o Bloco 2 primeiro."); return; }
+        
+        if (subtotal === 0) { 
+            alert("Introduza ou calcule o Subtotal Acumulado primeiro."); 
+            return; 
+        }
 
-        const mpesaFee = obterTaxaMpesa(subtotal, mpesaType);
-        const precoFinalAbsoluto = subtotal + mpesaFee;
+        // Executa a proteção de taxa inversa contra perdas financeiras
+        const resultadoMpesa = calcularPrecoFinalComMpesa(subtotal, mpesaType);
 
-        document.getElementById('vFinalSubtotal').innerText = subtotal.toLocaleString('pt-PT', {minimumFractionDigits: 2}) + " MT";
-        document.getElementById('vFinalMpesaFee').innerText = "+ " + mpesaFee.toLocaleString('pt-PT', {minimumFractionDigits: 2}) + " MT";
-        document.getElementById('vPrecoFinalAbsoluto').innerText = precoFinalAbsoluto.toLocaleString('pt-PT', {minimumFractionDigits: 2}) + " MT";
+        document.getElementById('vFinalSubtotal').innerText = subtotal.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " MT";
+        document.getElementById('vFinalMpesaFee').innerText = "+ " + resultadoMpesa.taxaTotal.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " MT";
+        document.getElementById('vPrecoFinalAbsoluto').innerText = resultadoMpesa.precoFinal.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " MT";
         document.getElementById('resultFinal').style.display = 'block';
     }
 </script>
+
 </body>
 </html>
